@@ -1,0 +1,2 @@
+# Орбита
+Интерактивная модель Солнечной системы на русском. Статический сайт: откройте index.html или запустите python -m http.server. Орбиты схематические, положения условны. Источники: NASA Science, JPL Solar System Dynamics. Текстуры [Solar System Scope](https://www.solarsystemscope.com/textures/) по [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), изменены проекция, освещение и цвет.
