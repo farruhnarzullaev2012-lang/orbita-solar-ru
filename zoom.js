@@ -6,7 +6,7 @@ function paint(){
  $('#far').disabled=cam.z<=1;$('#near').disabled=cam.z>= (cam===camera?8:4);
  if(cam===camera){
   document.body.classList.toggle('zoomed',cam.z>1);
-  canvas.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.z})`;
+  
   draw();
  }else if(selected!==null){buttons[selected].firstChild.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.z})`}
 }
@@ -20,7 +20,7 @@ function change(factor,x,y,dx=0,dy=0,direct=false){
  const map=cam===camera,w=map?box.width:phone?innerWidth:innerWidth-panel.offsetWidth,h=map?box.height:phone?innerHeight*.23:innerHeight;
  const cx=map?box.left+w/2:w/2,cy=map?box.top+h/2:h/2;
  const z=Math.max(1,Math.min(map?8:4,target.z*factor)),ratio=z/target.z;
- target={z,x:clamp((target.x+dx)*ratio+((x??cx)-cx)*(1-ratio),w*(z-1)/2),y:clamp((target.y+dy)*ratio+((y??cy)-cy)*(1-ratio),h*(z-1)/2)};
+ target={z,x:clamp((target.x+dx)*ratio+((x??cx)-cx)*(1-ratio),w*(map?Math.max(1,projectionX()):1)*(z-1)/2),y:clamp((target.y+dy)*ratio+((y??cy)-cy)*(1-ratio),h*(z-1)/2)};
  cancelAnimationFrame(frame);if(direct)Object.assign(cam,target);animateZoom();
 }
 window.cameraMode=id=>{

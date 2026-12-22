@@ -8,8 +8,24 @@ function resize(){box=space.getBoundingClientRect();phone=innerWidth<=760;const 
  radii.slice(1).forEach(r=>{c.beginPath();c.ellipse(0,0,w*r/2,h*r/2,0,0,tau);c.stroke()});let seed=123;function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
  for(let j=0;j<1600;j++){let a=rnd()*tau,r=.566+rnd()*.058;c.fillStyle=`rgba(203,202,197,${rnd()*.52})`;c.fillRect(Math.cos(a)*w*r/2,Math.sin(a)*h*r/2,rnd()*1.6,.9)}
  buttons.forEach((b,i)=>{let size=Math.max(i?13:35,Math.min(1.4,w/760,h/760)*[110,23,36,41,30,88,71,52,48][i]);if(phone)size=[48,16,23,25,20,45,35,29,27][i]*Math.min(1.2,h/350);b.size=size;b.style.setProperty('--size',size+'px');b.innerHTML=globe(i,size+'px')+`<label>${bodies[i].name}</label>`});draw()}
-function draw(){let {width:w,height:h}=box;const coords=[];buttons.forEach((b,i)=>{let a=(phone?[0,185,290,28,108,235,328,64,151]:[0,200,48,312,142,215,23,115,343])[i]*tau/360-(i?days*tau/bodies[i].y:0);let x=w/2*(1+radii[i]*Math.cos(a)),y=h/2*(1+radii[i]*Math.sin(a)),s=1;
- x=(x-w/2)*camera.z+w/2+camera.x;y=(y-h/2)*camera.z+h/2+camera.y;s=camera.z;
+let tilt=0,viewFrame=0;
+function projectionX(){return 1+tilt*(Math.min(2.4,innerWidth*.84/box.width)-1)}
+function switchView(side){
+ cancelAnimationFrame(viewFrame);
+ $('#topView').setAttribute('aria-pressed',String(!side));$('#sideView').setAttribute('aria-pressed',String(side));
+ const start=performance.now(),from=tilt;
+ function step(now){const t=reduced?1:Math.min(1,(now-start)/710);const prevX=projectionX(),prevY=1-.56*tilt;
+ tilt=from+(Number(side)-from)*t*t*(3-2*t);
+ const rx=projectionX()/prevX,ry=(1-.56*tilt)/prevY;
+ camera.x*=rx;camera.y*=ry;if(cam===camera){target.x*=rx;target.y*=ry}draw();if(t<1)viewFrame=requestAnimationFrame(step)}
+ step(start)
+}
+$('#topView').onclick=()=>switchView(false);$('#sideView').onclick=()=>switchView(true);
+function draw(){let {width:w,height:h}=box;
+ const sx=projectionX(),sy=1-.56*tilt;
+ canvas.style.transform=`translate(${camera.x}px,${camera.y}px) scale(${camera.z*sx},${camera.z*sy})`;
+const coords=[];buttons.forEach((b,i)=>{let a=(phone?[0,185,290,28,108,235,328,64,151]:[0,200,48,312,142,215,23,115,343])[i]*tau/360-(i?days*tau/bodies[i].y:0);let x=w/2*(1+radii[i]*Math.cos(a)),y=h/2*(1+radii[i]*Math.sin(a)),s=1;
+ x=(x-w/2)*camera.z*sx+w/2+camera.x;y=(y-h/2)*camera.z*sy+h/2+camera.y;s=camera.z*(1-(phone?.19:.08)*tilt);
  coords.push({x,y,r:b.size*s/2});if(i===selected){x=(phone?innerWidth:innerWidth-panel.offsetWidth)/2-box.left;y=(phone?innerHeight*.115:innerHeight*.5)-box.top;s=(phone?Math.min(innerHeight*.165,135):Math.min((innerWidth-panel.offsetWidth)*.49,innerHeight*.54,490))/b.size}
  b.firstChild.style.width=b.firstChild.style.fontSize=b.size*s+"px";b.style.transform=`translate3d(${x}px,${y}px,0)`});
  let used=[];coords.forEach(({x,y,r},i)=>{let lab=buttons[i].lastElementChild,ww=(phone?7:8)*bodies[i].name.length+7;let limits=phone?[-box.left+3,innerWidth-box.left-3]:[-box.left,innerWidth-box.left];for(let [dx,dy] of [[0,r+14],[0,-r-14],[r+ww/2+4,0],[-r-ww/2-4,0],[0,r+30]]){let X=Math.min(limits[1]-ww/2,Math.max(limits[0]+ww/2,x+dx)),Y=y+dy;if(coords.some((v,k)=>k!==i&&Math.abs(v.x-X)<v.r+ww/2&&Math.abs(v.y-Y)<v.r+9)||used.some(v=>Math.abs(v.x-X)<(ww+v.w)/2&&Math.abs(v.y-Y)<18))continue;lab.style.top='50%';lab.style.transform=`translate(${X-x}px,calc(-50% + ${dy}px))`;used.push({x:X,y:Y,w:ww});break}})}
